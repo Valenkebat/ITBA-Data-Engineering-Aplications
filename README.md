@@ -1,56 +1,118 @@
-# ITBA – Data Engineering Applications
+# [Nombre del proyecto]
 
-Material, apuntes y prácticas de la materia **Data Engineering Applications** del ITBA (2026).
+> 🚧 **En construcción.** Ahora estoy explorando APIs en `exploration/` para elegir el tema.
 
-## Contenido
+Data Application de punta a punta. Un pipeline diario **extrae** datos de una API temporal,
+los deja en **staging en Parquet**, los **carga** en un data warehouse (Redshift) y los
+**modela** con SQL o dbt. Todo se orquesta con **Airflow**, se levanta con **Docker Compose** y
+se testea en **CI con GitHub Actions**.
+
+**Video de defensa:** _[link pendiente]_
+
+---
+
+## Fuente de datos
+
+| | |
+|---|---|
+| **API** | _[pendiente]_ |
+| **Qué mide** | _[pendiente]_ |
+| **Por qué es temporal** | _[cada corrida trae datos nuevos o un estado distinto, con fecha y hora]_ |
+| **Autenticación** | _[API key / sin registro]_ |
+| **Límites** | _[rate limit, ventana histórica disponible]_ |
+
+## Arquitectura
+
+```
+ API ──▶ Extracción (Python) ──▶ Staging (Parquet) ──▶ Raw (DW) ──▶ Modelo (SQL/dbt) ──▶ Marts
+                 └──────────────────── Airflow: DAG diario, incremental e idempotente ────────────────────┘
+                                  Docker Compose · GitHub Actions · tests
+```
+
+| Etapa | Herramienta | Detalle |
+|---|---|---|
+| Extracción | Python + `requests` / pandas o polars | Cada corrida pide solo su ventana (`data_interval_start` → `data_interval_end`) |
+| Staging | Parquet | _[volumen local / S3]_ |
+| Carga | Redshift | Capa raw |
+| Transformación | _[SQL / dbt]_ | _[capas y modelos]_ |
+| Orquestación | Airflow 3 | Reintentos, logs, backfill |
+
+## Cómo correrlo
+
+### Requisitos
+- Docker y Docker Compose
+- Credenciales de la API y del warehouse
+
+### Pasos
+
+```bash
+git clone https://github.com/Valenkebat/ITBA-Data-Engineering-Aplications.git
+cd ITBA-Data-Engineering-Aplications
+
+cp .env.example .env        # completar con las credenciales
+docker compose up -d        # levanta Airflow y todo lo necesario
+```
+
+Airflow queda en http://localhost:8080. Ahí activá el DAG `[nombre_del_dag]`.
+
+### Tests
+
+```bash
+pytest
+```
+
+## Estructura del repo
 
 ```
 .
-├── Apuntes/                         # Slides, notas y ejercicios por clase
-│   ├── 02/Notas.md                  # Notas propias (OLTP/OLAP, Data Warehouse, modelado)
-│   ├── 05 practice_netflix_titles/  # Dataset para la práctica de procesamiento
-│   └── 09 -pyspark-practica/clima/  # Pipeline medallion con PySpark
-├── exploration/
-│   └── explorer.ipynb               # Notebook para explorar APIs y sus endpoints
-└── TP_DEA_2026.pptx                 # Consigna del trabajo práctico
+├── dags/                # DAG de Airflow                       (pendiente)
+├── src/                 # Extracción, transformación y carga   (pendiente)
+├── tests/               # Tests unitarios                      (pendiente)
+├── exploration/         # Notebooks para explorar APIs
+├── .github/workflows/   # CI                                   (pendiente)
+├── docker-compose.yml   #                                      (pendiente)
+├── .env.example         #                                      (pendiente)
+└── README.md
 ```
 
-### Clases
+_[Actualizar con qué hace cada archivo a medida que se agregan.]_
 
-| # | Tema | Material |
-|---|------|----------|
-| 01 | Intro a Data Engineering | `Apuntes/01 - Intro a Data Engineering.pptx` |
-| 02 | Data Warehouse, modelado dimensional y pipelines | `.pptx` + [notas](Apuntes/02/Notas.md) |
-| 03 | Python para Data Engineering | `.pdf` |
-| 04 | Git, Testing & CI/CD | `.pdf` |
-| 05 | Procesamiento de datos | `.pptx` + ejercicios + dataset de Netflix |
-| 06 | Docker para Data Applications | `.pdf` |
-| 07 | Orquestación con Apache Airflow | `.pdf` |
-| 08 | Transformación con dbt | `.pdf` |
-| 09 | Distributed Processing & Apache Spark | `.pdf` + práctica `clima` |
+## Modelo de datos
 
-## Práctica destacada: `clima`
+_[Diagrama y descripción de las tablas: hechos, dimensiones, granularidad, capas.]_
 
-Pipeline de clima horario de ciudades argentinas usando la API de [Open-Meteo](https://open-meteo.com/),
-procesado con **PySpark** en arquitectura medallion (bronze → silver → gold). Incluye tests
-con pytest, Docker y un workflow de CI/CD con GitHub Actions.
+## Decisiones de diseño
 
-```bash
-cd "Apuntes/09 -pyspark-practica/clima"
-uv sync
-uv run clima && uv run clima-bronze && uv run clima-silver && uv run clima-gold
-```
+- **Incrementalidad:** _[cómo se usa `data_interval` para pedir solo la ventana de cada corrida]_
+- **Idempotencia:** _[cómo se evita duplicar si el DAG corre dos veces el mismo día: delete+insert, MERGE, claves únicas…]_
+- **Transformaciones:** _[qué se hace en pandas/polars y qué en el DW, y por qué]_
+- **Herramientas:** _[cualquier desvío de la arquitectura de referencia, justificado]_
 
-Requisitos: Python 3.14, [uv](https://docs.astral.sh/uv/) y Java 17 o 21.
-Más detalle en su [README](Apuntes/09%20-pyspark-practica/clima/README.md).
+## Checklist
 
-## Entorno de exploración
+### Mínimos
 
-El notebook de `exploration/` usa un entorno virtual local (no está versionado):
+- [ ] README: cómo correrlo, qué hace cada archivo y decisiones de diseño
+- [ ] `.env.example` sin credenciales reales
+- [ ] 2 o más tests unitarios sobre transformaciones
+- [ ] CI con GitHub Actions corriendo los tests en cada PR
+- [ ] 1 o más PR mergeados, con descripción y tests en verde
+- [ ] `docker compose up` levanta Airflow y todo lo necesario
+- [ ] DAG que orquesta extracción, carga y transformación
+- [ ] Extracción incremental con `data_interval`
+- [ ] Idempotencia: correr dos veces no duplica
+- [ ] Varias transformaciones en pandas/polars y/o SQL
+- [ ] Staging en Parquet y resultado final en Redshift
+- [ ] Video de defensa (10–12 min) con el link en este README
 
-```bash
-cd exploration
-python -m venv venv
-venv\Scripts\activate        # Windows
-pip install jupyter
-```
+### Extras (mínimo 10 puntos, 5 de ellos de Modelado y datos)
+
+| Bloque | Extra | Puntos | Estado |
+|---|---|:-:|:-:|
+| Modelado y datos | _[ej: Esquema estrella]_ | +3 | ⬜ |
+| Modelado y datos | _[ej: ELT en capas]_ | +3 | ⬜ |
+| Calidad y operación | _[ej: dbt]_ | +5 | ⬜ |
+| Ingeniería de software | _[ej: Linting en CI]_ | +1 | ⬜ |
+| | **Total** | **0** | |
+
+_Cada extra suma solo si funciona, está completo y está explicado acá._
