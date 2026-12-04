@@ -1,0 +1,38 @@
+[project]
+name = "clima"
+version = "0.1.0"
+description = "Clima horario de ciudades argentinas (Open-Meteo), procesado con PySpark en capas bronze, silver y gold."
+readme = "README.md"
+authors = [
+    { name = "Martin" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pyspark>=4.1",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+clima = "clima:main"
+clima-bronze = "clima.bronze:main"
+clima-silver = "clima.silver:main"
+clima-gold = "clima.gold:main"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.4",
+    "types-requests>=2.32",
+]
+
+[tool.mypy]
+strict = false
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

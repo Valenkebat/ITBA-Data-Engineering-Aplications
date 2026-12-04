@@ -1,0 +1,12 @@
+.venv
+.git
+.github
+data
+tests
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+spark-warehouse
+metastore_db
+derby.log
