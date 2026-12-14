@@ -1,0 +1,30 @@
+{
+  "realtime_start": "2025-12-12",
+  "realtime_end": "2025-12-12",
+  "observation_start": "2025-12-08",
+  "observation_end": "2025-12-12",
+  "units": "lin",
+  "count": 3,
+  "offset": 0,
+  "limit": 100000,
+  "observations": [
+    {
+      "realtime_start": "2025-12-12",
+      "realtime_end": "2025-12-12",
+      "date": "2025-12-10",
+      "value": "58.25"
+    },
+    {
+      "realtime_start": "2025-12-12",
+      "realtime_end": "2025-12-12",
+      "date": "2025-12-11",
+      "value": "."
+    },
+    {
+      "realtime_start": "2025-12-12",
+      "realtime_end": "2025-12-12",
+      "date": "2025-12-12",
+      "value": "57.90"
+    }
+  ]
+}

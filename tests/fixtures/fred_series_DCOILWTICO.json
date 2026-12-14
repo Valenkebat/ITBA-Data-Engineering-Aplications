@@ -1,0 +1,21 @@
+{
+  "realtime_start": "2025-12-12",
+  "realtime_end": "2025-12-12",
+  "seriess": [
+    {
+      "id": "DCOILWTICO",
+      "realtime_start": "2025-12-12",
+      "realtime_end": "2025-12-12",
+      "title": "Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma",
+      "observation_start": "1986-01-02",
+      "observation_end": "2025-12-08",
+      "frequency": "Daily",
+      "frequency_short": "D",
+      "units": "Dollars per Barrel",
+      "units_short": "$ per Bbl",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "last_updated": "2025-12-10 15:32:01-06",
+      "popularity": 80
+    }
+  ]
+}
