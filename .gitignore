@@ -15,6 +15,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+#data
+data
+
+
 # Credenciales
 
 credentials_opensky.json
+
