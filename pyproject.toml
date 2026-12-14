@@ -1,0 +1,37 @@
+[project]
+name = "radar-financiero-ar"
+version = "1.0.0"
+description = "Pipeline diario de dólar, variables del BCRA y precios de activos"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = ["e2e: tests de punta a punta que necesitan una base PostgreSQL"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "dags", "tests", "scripts"]
+# Las notebooks de exploración no siguen las reglas del proyecto.
+extend-exclude = ["exploration"]
+
+[tool.ruff.lint]
+# E/F: errores, I: orden de imports, B: bugs comunes, UP: sintaxis moderna, D: docstrings
+select = ["E", "F", "I", "B", "UP", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# En los tests el nombre de cada función ya describe lo que prueba.
+"tests/**" = ["D"]
+# Las tareas internas del DAG son envoltorios de una línea sobre `pipeline`.
+"dags/**" = ["D103"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict = true
+# pandas y psycopg2 se tipan con sus stubs; el resto se ignora.
+ignore_missing_imports = true

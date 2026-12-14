@@ -1,0 +1,6 @@
+# Dependencias del pipeline. Las versiones coinciden con las constraints de Airflow 3.1.8,
+# así se instalan en la imagen de Airflow sin conflictos.
+pandas==2.3.3
+pyarrow==18.1.0
+requests==2.32.5
+psycopg2-binary==2.9.11
