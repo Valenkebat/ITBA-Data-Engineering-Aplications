@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "metadata": {
+    "resultset": {
+      "count": 2,
+      "offset": 0,
+      "limit": 3000
+    }
+  },
+  "results": [
+    {
+      "idVariable": 1,
+      "detalle": [
+        {
+          "fecha": "2025-12-11",
+          "valor": 42010.0
+        },
+        {
+          "fecha": "2025-12-10",
+          "valor": 41950.0
+        }
+      ]
+    }
+  ]
+}

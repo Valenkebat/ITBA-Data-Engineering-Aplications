@@ -27,3 +27,12 @@ credentials_opensky.json
 # Material de cursada (no se versiona)
 Apuntes/
 *.pptx
+
+# Proyecto
+logs/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

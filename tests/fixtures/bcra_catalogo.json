@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "metadata": {
+    "resultset": {
+      "count": 1,
+      "offset": 0,
+      "limit": 3000
+    }
+  },
+  "results": [
+    {
+      "idVariable": 1,
+      "descripcion": "Reservas Internacionales del BCRA (en millones de dólares)",
+      "categoria": "Principales Variables",
+      "tipoSerie": "Saldos",
+      "periodicidad": "D",
+      "unidadExpresion": "En millones de USD",
+      "moneda": "ME",
+      "primerFechaInformada": "1996-01-02",
+      "ultFechaInformada": "2025-12-11",
+      "ultValorInformado": 42010.0
+    }
+  ]
+}
