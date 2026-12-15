@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: stg_argentinadatos__cotizaciones
+    description: Cotizaciones del dólar con tipos, una fila por casa y día.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [casa, fecha]
+    columns:
+      - name: casa
+        data_tests: [not_null]
+      - name: fecha
+        data_tests: [not_null]
+      - name: compra
+        data_tests:
+          - not_null
+          - entre:
+              arguments: {minimo: 0.01, maximo: 1000000}
+      - name: venta
+        data_tests:
+          - not_null
+          - entre:
+              arguments: {minimo: 0.01, maximo: 1000000}
+
+  - name: stg_argentinadatos__feriados
+    columns:
+      - name: fecha
+        data_tests: [not_null, unique]
+
+  - name: stg_bcra__valores
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [indicador_id, fecha]
+    columns:
+      - name: valor
+        data_tests: [not_null]
+
+  - name: stg_fred__observaciones
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [indicador_id, fecha]
+    columns:
+      - name: valor
+        data_tests: [not_null]
+
+  - name: stg_config__casas
+    columns:
+      - name: casa
+        data_tests: [not_null, unique]
+
+  - name: stg_config__indicadores
+    columns:
+      - name: indicador_id
+        data_tests: [not_null, unique]
+      - name: fuente
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [bcra, fred]

@@ -1,0 +1,33 @@
+# Proyecto dbt: la T de ELT. Lee la capa raw que carga Python y construye,
+# dentro del warehouse, el staging, el modelo estrella con SCD2 y los marts.
+name: radar_financiero
+version: "1.0.0"
+config-version: 2
+profile: radar_financiero
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  # No enviar estadísticas de uso anónimas a dbt Labs.
+  send_anonymous_usage_stats: false
+
+vars:
+  # Diferencia máxima entre el dólar de ArgentinaDatos y el mismo dato del BCRA.
+  # En la exploración: 0,08 % de mediana y 0,33 % de máximo.
+  umbral_consistencia_pct: 1.0
+  # Rango aceptado para el spread entre compra y venta, en %.
+  spread_minimo_pct: -1.0
+  spread_maximo_pct: 20.0
+
+models:
+  radar_financiero:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -1,0 +1,6 @@
+# dbt y sus adaptadores. Se instalan en un entorno virtual aparte del de Airflow,
+# porque sus dependencias chocan con las constraints de Airflow.
+# redshift: el warehouse. postgres: los tests de punta a punta.
+dbt-core==1.11.17
+dbt-redshift==1.11.2
+dbt-postgres==1.11.0
