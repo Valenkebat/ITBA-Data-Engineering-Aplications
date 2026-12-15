@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Capa raw que carga Python. Todo como texto, tal como llega de cada fuente.
+    schema: "{{ target.schema }}"
+    tables:
+      - name: raw_argentinadatos_cotizaciones
+        description: Cotización de cada casa por día, fines de semana y feriados incluidos.
+      - name: raw_argentinadatos_feriados
+        description: Feriados nacionales de Argentina.
+      - name: raw_bcra_valores
+        description: Valores diarios de las variables del BCRA.
+      - name: raw_bcra_catalogo
+        description: Catálogo completo de variables del BCRA.
+      - name: raw_fred_observaciones
+        description: Observaciones de las series de FRED. "." marca los días sin dato.
+      - name: raw_fred_series
+        description: Metadatos de las series de FRED.
+      - name: raw_config_casas
+        description: Casas de cambio activas en la base auxiliar.
+      - name: raw_config_indicadores
+        description: Indicadores activos en la base auxiliar.

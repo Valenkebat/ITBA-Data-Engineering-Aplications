@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_indicador
+    description: Dimensión SCD2 de indicadores. Cada versión vale en [valido_desde, valido_hasta).
+    columns:
+      - name: indicador_sk
+        description: Clave sustituta (hash del indicador y el inicio de la versión).
+        data_tests: [not_null, unique]
+      - name: indicador_id
+        data_tests: [not_null]
+
+  - name: dim_casa
+    columns:
+      - name: casa
+        data_tests: [not_null, unique]
+
+  - name: dim_fecha
+    columns:
+      - name: fecha
+        data_tests: [not_null, unique]
+
+  - name: fact_cotizacion_dolar
+    description: Grano, una fila por casa de cambio y día con mercado.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [casa, fecha]
+    columns:
+      - name: casa
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_casa')
+                field: casa
+      - name: fecha
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: fecha
+
+  - name: fact_indicador_diario
+    description: Grano, una fila por indicador y día.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [indicador_id, fecha]
+    columns:
+      - name: indicador_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_indicador')
+                field: indicador_sk
+      - name: fecha
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fecha')
+                field: fecha
+
+  - name: mart_brecha_diaria
+    description: Brecha diaria del blue, MEP y CCL contra el oficial.
+    columns:
+      - name: fecha
+        data_tests: [not_null, unique]
+
+  - name: mart_activos_en_pesos
+    description: Petróleo y gas en dólares, convertidos a pesos con el oficial y el CCL del mismo día.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [indicador_id, fecha]
