@@ -1,0 +1,122 @@
+# Entorno completo: Airflow 3 (LocalExecutor) con dbt + base de metadatos + base auxiliar con el catálogo.
+# Uso: python scripts/preparar_entorno.py && docker compose up -d --build
+# UI de Airflow: http://localhost:8080 (sin login, solo para desarrollo local)
+
+x-airflow-common: &airflow-common
+  build: .
+  image: radar-financiero-airflow:3.1.8
+  env_file: .env
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    # En Airflow 3 las tareas hablan con el API server, y este valida sus tokens con este secreto.
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?Falta AIRFLOW_JWT_SECRET. Corré python scripts/preparar_entorno.py}
+    # Desactiva el login de la UI. Solo para correr en tu máquina.
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    PYTHONPATH: /opt/airflow/src
+    STAGING_DIR: /opt/airflow/data/staging
+    SQL_DIR: /opt/airflow/sql
+    DBT_BIN: /home/airflow/dbt-venv/bin/dbt
+    DBT_PROJECT_DIR: /opt/airflow/dbt
+    DBT_TARGET: redshift
+    CONFIG_DB_HOST: config-db
+    CONFIG_DB_PORT: "5432"
+    CONFIG_DB_NAME: config
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./src:/opt/airflow/src
+    - ./sql:/opt/airflow/sql
+    - ./dbt:/opt/airflow/dbt
+    - ./data:/opt/airflow/data
+    - ./logs:/opt/airflow/logs
+  user: "${AIRFLOW_UID:-50000}:0"
+
+services:
+  # Base de metadatos de Airflow (corridas, estados, variables).
+  airflow-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+
+  # Base auxiliar con el catálogo de casas e indicadores que lee el pipeline.
+  config-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${CONFIG_DB_USER:?Falta CONFIG_DB_USER en .env}
+      POSTGRES_PASSWORD: ${CONFIG_DB_PASSWORD:?Falta CONFIG_DB_PASSWORD en .env}
+      POSTGRES_DB: config
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./config_db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - config-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d config"]
+      interval: 5s
+      retries: 10
+
+  # Crea las tablas de Airflow y la Variable de reproceso (sin pisarla si ya existe).
+  airflow-init:
+    <<: *airflow-common
+    command:
+      - bash
+      - -c
+      - airflow db migrate && (airflow variables get radar_dias_reproceso || airflow variables set radar_dias_reproceso 7)
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/version"]
+      interval: 30s
+      retries: 5
+      start_period: 30s
+    depends_on: &depende-de-init
+      airflow-init:
+        condition: service_completed_successfully
+      config-db:
+        condition: service_healthy
+    restart: always
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      retries: 5
+      start_period: 30s
+    depends_on: *depende-de-init
+    restart: always
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      retries: 5
+      start_period: 30s
+    depends_on: *depende-de-init
+    restart: always
+
+volumes:
+  airflow-db-data:
+  config-db-data:
