@@ -1,6 +1,7 @@
 -- Data mart: brecha cambiaria diaria entre el dólar oficial y los alternativos.
+-- La CTE no se llama "pivot": en Redshift es palabra reservada.
 -- Una fila por día, con el valor de venta de cada casa en columnas.
-with pivot as (
+with ventas_por_casa as (
     select
         fecha,
         max(case when casa = 'oficial' then venta end)         as oficial_venta,
@@ -22,4 +23,4 @@ select
     (blue_venta / nullif(oficial_venta, 0) - 1) * 100 as brecha_blue_pct,
     (mep_venta / nullif(oficial_venta, 0) - 1) * 100  as brecha_mep_pct,
     (ccl_venta / nullif(oficial_venta, 0) - 1) * 100  as brecha_ccl_pct
-from pivot
+from ventas_por_casa
