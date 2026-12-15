@@ -1,0 +1,11 @@
+# SCD2 de los indicadores. En cada corrida dbt compara nombre, unidad y frecuencia
+# con la versión vigente: si cambió alguno, cierra esa versión (dbt_valid_to) y
+# abre una nueva. dim_indicador convierte este historial en la dimensión.
+snapshots:
+  - name: snap_indicadores
+    relation: ref('int_indicadores_metadatos')
+    description: Historial de versiones de la descripción de cada indicador.
+    config:
+      unique_key: indicador_id
+      strategy: check
+      check_cols: [nombre, unidad, frecuencia]

@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: int_cotizaciones_con_mercado
+    description: Cotizaciones de los días con mercado, con el spread entre compra y venta.
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [casa, fecha]
+    columns:
+      - name: spread_pct
+        description: >
+          (venta / compra - 1) * 100. El rango aceptado sale de la historia: en el
+          último año fue de -0,61 % a 3,8 %, y hubo spreads reales de hasta 17 %
+          (CCL, octubre de 2023).
+        data_tests:
+          - entre:
+              arguments:
+                minimo: "{{ var('spread_minimo_pct') }}"
+                maximo: "{{ var('spread_maximo_pct') }}"
+
+  - name: int_indicadores_valores
+    data_tests:
+      - combinacion_unica:
+          arguments:
+            columnas: [indicador_id, fecha]
+
+  - name: int_indicadores_metadatos
+    columns:
+      - name: indicador_id
+        data_tests: [not_null, unique]
+      - name: nombre
+        data_tests: [not_null]
