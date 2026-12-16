@@ -68,7 +68,7 @@ models:
         data_tests: [not_null, unique]
 
   - name: mart_activos_en_pesos
-    description: Petróleo y gas en dólares, convertidos a pesos con el oficial y el CCL del mismo día.
+    description: Petróleo y gas en dólares, convertidos a pesos con el oficial y el CCL del último día con mercado cambiario (fecha_dolar).
     data_tests:
       - combinacion_unica:
           arguments:

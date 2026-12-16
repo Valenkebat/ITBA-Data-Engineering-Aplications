@@ -86,11 +86,14 @@ def radar_financiero() -> None:
     def extraer_series_fred(catalogo: dict[str, Any]) -> str:
         return pipeline.paso_extraer_series_fred(catalogo)
 
-    @task
+    # Los backfills tienen su propio max_active_runs (por defecto 10), independiente del
+    # del DAG. Estas dos tareas escriben el mismo schema: de a una por vez, aunque haya
+    # varias corridas activas. Las extracciones sí pueden ir en paralelo.
+    @task(max_active_tis_per_dag=1)
     def cargar_raw(catalogo: dict[str, Any], rutas: dict[str, str]) -> None:
         pipeline.paso_cargar_raw(_ventana(), catalogo, rutas)
 
-    @task.bash
+    @task.bash(max_active_tis_per_dag=1)
     def dbt_build() -> str:
         return COMANDO_DBT
 
