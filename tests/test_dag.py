@@ -47,6 +47,6 @@ def test_dag_usa_intervalos_de_datos() -> None:
 
 def test_tareas_que_escriben_el_warehouse_van_de_a_una() -> None:
     # Un backfill puede tener varias corridas activas: cargar_raw y dbt_build no se pisan.
-    dag = _dag()
+    dag = _cargar_dag()
     for task_id in ("cargar_raw", "dbt_build"):
         assert dag.get_task(task_id).max_active_tis_per_dag == 1
