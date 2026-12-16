@@ -177,8 +177,11 @@ def test_elt_carga_crudo_y_dbt_construye_el_modelo(db: ConexionDB, apis_falsas: 
     assert _contar(db, "dim_indicador") == 3
     assert _contar(db, "dim_fecha", "es_feriado") == 1
     assert _contar(db, "mart_brecha_diaria") == 7
-    # Solo el WTI está en dólares (el S&P 500 es un índice). Días con WTI y oficial: 9, 11 y 12.
-    assert _contar(db, "mart_activos_en_pesos", "oficial_venta IS NOT NULL") == 3
+    # Solo el WTI está en dólares (el S&P 500 es un índice): 6 días con dato.
+    # Sin mercado cambiario, toma el último día hábil (13 y 14 → 12); el 8 no tiene uno previo cargado.
+    assert _contar(db, "mart_activos_en_pesos") == 6
+    assert _contar(db, "mart_activos_en_pesos", "oficial_venta IS NOT NULL") == 5
+    assert _contar(db, "mart_activos_en_pesos", "fecha = '2025-12-14' AND fecha_dolar = '2025-12-12'") == 1
 
     with conectar(db) as conn:
         brecha = consultar_fila(conn, f"SELECT brecha_blue_pct FROM {S}.mart_brecha_diaria WHERE fecha = '2025-12-09'")[
