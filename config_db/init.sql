@@ -4,8 +4,11 @@
 
 CREATE SCHEMA IF NOT EXISTS catalogo;
 
--- cotiza_todos_los_dias: si es FALSE, el pipeline no pide ni carga fines de semana
--- ni feriados, porque esos días la API repite el último valor hábil.
+-- cotiza_todos_los_dias: si es FALSE, dbt descarta los fines de semana y feriados de
+-- esa casa (en int_cotizaciones_con_mercado), porque esos días la API repite el último
+-- valor hábil. Python igual los extrae y los carga en raw, sin filtrar.
+-- casa de dolar sería la fuente de la cotización, no el tipo de cambio en sí. Por ejemplo, "oficial" es la casa que publica el dólar oficial, 
+-- y "blue" es la casa que publica el dólar blue.
 CREATE TABLE catalogo.casas_dolar (
     casa                   VARCHAR(40)   PRIMARY KEY,
     nombre                 VARCHAR(100)  NOT NULL,
