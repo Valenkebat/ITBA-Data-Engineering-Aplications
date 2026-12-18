@@ -8,7 +8,7 @@ Pipeline ELT diario que junta las cotizaciones del dólar en Argentina, variable
 
 Python extrae los datos y los carga crudos en Redshift; dbt los transforma dentro del warehouse. Airflow 3 orquesta una corrida diaria incremental e idempotente, todo se levanta con Docker Compose y se testea en CI.
 
-> Video de la defensa: _agregar link_
+> Video de la defensa: https://youtu.be/G4sJb8o9TcA
 
 ## Índice
 
